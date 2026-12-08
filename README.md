@@ -160,11 +160,21 @@ Additional Account & Auth Routes: `/profile` ([`ProfilePage.jsx`](frontend/src/p
 
 ## Screenshots
 
-> Add captured screenshots locally or in a `docs/assets/` folder once ready for your GitHub repository:
+### Overview Dashboard
+![Overview Dashboard](docs/screenshots/overview.png)
+*Executive overview featuring total ad spend, campaign-attributed vs. unattributed revenue reconciliation, blended ROI, deterministic Account Pulse Score average, latest ETL run status, weekly performance trends, and channel ROI comparison.*
 
-- **Overview Dashboard (Dark Theme):** `<!-- Add screenshot: Overview KPIs, Trends & Channel ROI (Dark Mode) -->`
-- **Campaigns / Accounts Analytics (Light Theme):** `<!-- Add screenshot: Sticky Topbar + Sticky Filter Bar & Charts (Light Mode) -->`
-- **Authentication & Profile Security:** `<!-- Add screenshot: MarketIQ Sign-In / Profile Password Rotation -->`
+### Campaign Analytics
+![Campaign Analytics](docs/screenshots/campaigns.png)
+*Campaign-level spend vs. attributed revenue comparison, dual-axis clicks and spend trends, sticky search/channel/status filter controls, and zero-spend safe ROI metrics.*
+
+### Lead Analytics
+![Lead Analytics](docs/screenshots/leads.png)
+*CRM lead performance tracking with separate attributed (`$183,400`) vs. unattributed (`$16,500`) revenue reconciliation, funnel stage volume breakdown, and acquisition vs. conversion trends.*
+
+### Data Quality Reports
+![Data Quality Reports](docs/screenshots/data-quality.png)
+*ETL observability and data hygiene metrics displaying logged validation errors vs. deduplication warnings across sources alongside batch quarantine and duplicate rates.*
 
 ---
 
