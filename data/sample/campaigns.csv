@@ -1,0 +1,33 @@
+campaign_id,campaign_name,channel,objective,status,region,start_date,end_date,budget,metric_date,impressions,clicks,spend
+CMP-101,Q4 ABM Enterprise Cloud,LinkedIn Ads,Pipeline Generation,active,North America,2026-09-15,2026-12-31,45000.00,2026-10-01,42000,920,4800.00
+CMP-101,Q4 ABM Enterprise Cloud,LinkedIn Ads,Pipeline Generation,active,North America,2026-09-15,2026-12-31,45000.00,2026-10-15,51000,1140,5600.00
+CMP-101,Q4 ABM Enterprise Cloud,LinkedIn Ads,Pipeline Generation,active,North America,2026-09-15,2026-12-31,45000.00,2026-11-01,64000,1410,7100.00
+CMP-101,Q4 ABM Enterprise Cloud,LinkedIn Ads,Pipeline Generation,active,North America,2026-09-15,2026-12-31,45000.00,2026-11-15,68000,1490,7400.00
+CMP-101,Q4 ABM Enterprise Cloud,LinkedIn Ads,Pipeline Generation,active,North America,2026-09-15,2026-12-31,45000.00,2026-12-01,60000,1310,6300.00
+CMP-102,DataOps Intent Search,Google Search,Demo Requests,active,North America,2026-10-01,2026-12-31,30000.00,2026-10-05,36000,1620,4800.00
+CMP-102,DataOps Intent Search,Google Search,Demo Requests,active,North America,2026-10-01,2026-12-31,30000.00,2026-10-20,41000,1890,5600.00
+CMP-102,DataOps Intent Search,Google Search,Demo Requests,active,North America,2026-10-01,2026-12-31,30000.00,2026-11-05,44000,2040,6100.00
+CMP-102,DataOps Intent Search,Google Search,Demo Requests,active,North America,2026-10-01,2026-12-31,30000.00,2026-12-01,43000,1990,5900.00
+CMP-103,EMEA FinTech Executive Summit,Events & Webinars,Account Engagement,active,EMEA,2026-10-10,2026-12-15,22000.00,2026-10-15,22000,740,5400.00
+CMP-103,EMEA FinTech Executive Summit,Events & Webinars,Account Engagement,active,EMEA,2026-10-10,2026-12-15,22000.00,2026-11-10,28000,920,6900.00
+CMP-103,EMEA FinTech Executive Summit,Events & Webinars,Account Engagement,active,EMEA,2026-10-10,2026-12-15,22000.00,2026-12-01,24000,790,6200.00
+CMP-104,Warehouse Modernization Nurture,Email Nurture,Lead Acceleration,active,EMEA,2026-09-20,2026-12-31,8000.00,2026-10-01,29000,1310,1700.00
+CMP-104,Warehouse Modernization Nurture,Email Nurture,Lead Acceleration,active,EMEA,2026-09-20,2026-12-31,8000.00,2026-11-01,32000,1440,1900.00
+CMP-104,Warehouse Modernization Nurture,Email Nurture,Lead Acceleration,active,EMEA,2026-09-20,2026-12-31,8000.00,2026-12-01,31000,1390,1800.00
+CMP-105,APAC Mid-Market Retargeting,Display Ads,Brand Awareness,paused,APAC,2026-09-01,2026-11-20,18000.00,2026-09-15,135000,810,4900.00
+CMP-105,APAC Mid-Market Retargeting,Display Ads,Brand Awareness,paused,APAC,2026-09-01,2026-11-20,18000.00,2026-10-15,142000,850,5200.00
+CMP-105,APAC Mid-Market Retargeting,Display Ads,Brand Awareness,paused,APAC,2026-09-01,2026-11-20,18000.00,2026-11-15,133000,800,4700.00
+CMP-106,SQL Benchmark Guide Organic,Organic Content,Inbound Capture,active,North America,2026-09-01,2026-12-31,0.00,2026-10-01,38000,1900,0.00
+CMP-106,SQL Benchmark Guide Organic,Organic Content,Inbound Capture,active,North America,2026-09-01,2026-12-31,0.00,2026-11-01,41000,2050,0.00
+CMP-106,SQL Benchmark Guide Organic,Organic Content,Inbound Capture,active,North America,2026-09-01,2026-12-31,0.00,2026-12-01,39000,1950,0.00
+CMP-107,RevOps Attribution Playbook, linkedin ads ,Demo Requests,COMPLETED,emea,2026-09-10,2026-11-15,16000.00,2026-10-01,64000,1540,7400.00
+CMP-107,RevOps Attribution Playbook,LinkedIn Ads,Demo Requests,completed,EMEA,2026-09-10,2026-11-15,16000.00,2026-11-01,68000,1640,7800.00
+CMP-108,APAC Cloud Migration Search,GOOGLE SEARCH,Pipeline Generation,active,APAC,2026-10-15,2026-12-31,14000.00,2026-10-20,43000,1590,5700.00
+CMP-108,APAC Cloud Migration Search,Google Search,Pipeline Generation,active,APAC,2026-10-15,2026-12-31,14000.00,2026-11-20,46000,1730,6200.00
+CMP-101,Q4 ABM Enterprise Cloud,LinkedIn Ads,Pipeline Generation,active,North America,2026-09-15,2026-12-31,45000.00,2026-10-01,42000,920,4800.00
+CMP-102,DataOps Intent Search,Google Search,Demo Requests,active,North America,2026-10-01,2026-12-31,30000.00,2026-10-05,36500,1650,4900.00
+CMP-105,APAC Mid-Market Retargeting,Display Ads,Brand Awareness,paused,APAC,2026-09-01,2026-11-20,18000.00,2026-11-25,15000,120,-240.00
+CMP-102,DataOps Intent Search,Google Search,Demo Requests,active,North America,2026-10-01,2026-12-31,30000.00,2026-12-05,12000,N/A,1400.00
+CMP-103,EMEA FinTech Executive Summit,Events & Webinars,Account Engagement,active,EMEA,2026-10-10,2026-12-15,22000.00,2026-12-06,1200,5000,900.00
+CMP-104,Warehouse Modernization Nurture,Email Nurture,Lead Acceleration,active,EMEA,2026-09-20,2026-12-31,8000.00,2026-13-45,9000,320,450.00
+CMP-109,,Display Ads,Brand Awareness,active,North America,2026-10-01,2026-12-31,10000.00,2026-11-10,11000,210,500.00

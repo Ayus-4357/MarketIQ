@@ -1,0 +1,26 @@
+event_id,account_id,account_name,industry,company_size,region,campaign_id,session_id,event_type,page_url,event_timestamp
+EVT-1001,ACC-201,Northstar Logistics Corp,Supply Chain,Enterprise (1000+),North America,CMP-101,SES-901,page_view,/platform/overview,2026-10-02 09:14:00
+EVT-1002,ACC-201,Northstar Logistics Corp,Supply Chain,Enterprise (1000+),North America,CMP-101,SES-901,pricing_view,/pricing,2026-10-02 09:18:30
+EVT-1003,ACC-201,Northstar Logistics Corp,Supply Chain,Enterprise (1000+),North America,CMP-102,SES-902,demo_request,/request-demo,2026-10-12 14:22:10
+EVT-1004,ACC-201,Northstar Logistics Corp,Supply Chain,Enterprise (1000+),North America,,SES-903,whitepaper_download,/resources/b2b-etl-guide,2026-11-03 11:05:45
+EVT-1005,ACC-202,Vanguard FinServe Ltd,FinTech,Enterprise (1000+),EMEA,CMP-103,SES-904,webinar_signup,/events/emea-fintech-summit,2026-10-18 10:00:00
+EVT-1006,ACC-202,Vanguard FinServe Ltd,FinTech,Enterprise (1000+),EMEA,CMP-103,SES-904,pricing_view,/pricing,2026-10-18 10:12:15
+EVT-1007,ACC-202,Vanguard FinServe Ltd,FinTech,Enterprise (1000+),EMEA,CMP-104,SES-905,demo_request,/request-demo,2026-11-24 16:40:00
+EVT-1008,ACC-203,Apex Health Systems,Healthcare,Mid-Market (200-999),North America,CMP-102,SES-906,pricing_view,/pricing,2026-11-01 08:30:00
+EVT-1009,ACC-203,Apex Health Systems,Healthcare,Mid-Market (200-999),North America,CMP-106,SES-907,blog_read,/blog/sql-benchmarks,2026-10-08 13:15:20
+EVT-1010,ACC-203,Apex Health Systems,Healthcare,Mid-Market (200-999),North America,CMP-102,SES-908,demo_request,/request-demo,2026-11-15 15:45:00
+EVT-1011,ACC-204,Kestrel Data Security,Cybersecurity,Mid-Market (200-999),EMEA,CMP-103,SES-909,webinar_signup,/events/emea-fintech-summit,2026-10-25 09:50:00
+EVT-1012,ACC-204,Kestrel Data Security,Cybersecurity,Mid-Market (200-999),EMEA,CMP-104,SES-910, Pricing_View ,/pricing,2026-11-05 11:20:00
+EVT-1013,ACC-205,Meridian Manufacturing,Manufacturing,Enterprise (1000+),APAC,CMP-108,SES-911,demo_request,/request-demo,2026-10-21 04:10:00
+EVT-1014,ACC-205,Meridian Manufacturing,Manufacturing,Enterprise (1000+),APAC,CMP-108,SES-911,page_view,/integrations/mysql,2026-10-21 04:18:00
+EVT-1015,ACC-206,Stratos Retail Cloud,E-Commerce,Mid-Market (200-999),North America,CMP-106,SES-912,whitepaper_download,/resources/sql-guide,2026-11-12 12:05:00
+EVT-1016,ACC-206,Stratos Retail Cloud,E-Commerce,Mid-Market (200-999),North America,CMP-106,SES-912,blog_read,/blog/attribution-101,2026-11-12 12:14:00
+EVT-1017,ACC-207,Cobalt BioLabs,Healthcare,SMB (<200),EMEA,CMP-107,SES-913,whitepaper_download,/resources/revops-playbook,2026-11-18 10:30:00
+EVT-1018,ACC-208,Pacific Freight Tech,Supply Chain,SMB (<200),APAC,CMP-105,SES-914,page_view,/platform/overview,2026-11-09 06:15:00
+EVT-1019,ACC-209,Helios Energy Grid,Energy,Enterprise (1000+),North America,CMP-101,SES-915,pricing_view,/pricing,2026-11-20 17:05:00
+EVT-1020,ACC-209,Helios Energy Grid,Energy,Enterprise (1000+),North America,CMP-101,SES-915,blog_read,/blog/abm-metrics,2026-11-20 17:11:00
+EVT-1021,ACC-210,Nimbus EdTech Group,SaaS,SMB (<200),APAC,CMP-108,SES-916,page_view,/platform/overview,2026-12-02 07:45:00
+EVT-1002,ACC-201,Northstar Logistics Corp,Supply Chain,Enterprise (1000+),North America,CMP-101,SES-901,pricing_view,/pricing,2026-10-02 09:18:30
+EVT-1022,,Unknown Account,SaaS,SMB (<200),North America,CMP-101,SES-917,page_view,/pricing,2026-11-28 10:00:00
+EVT-1023,ACC-202,Vanguard FinServe Ltd,FinTech,Enterprise (1000+),EMEA,CMP-999,SES-918,pricing_view,/pricing,2026-11-29 11:30:00
+EVT-1024,ACC-204,Kestrel Data Security,Cybersecurity,Mid-Market (200-999),EMEA,CMP-104,SES-919,blog_read,/blog/data-quality,2026-13-45 25:00:00
