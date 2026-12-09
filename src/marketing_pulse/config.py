@@ -18,6 +18,9 @@ class DbConfig:
     user: str
     password: str = field(repr=False)
     database: str
+    ssl_ca: str | None = None
+    ssl_verify_cert: bool = True
+    ssl_verify_identity: bool = True
 
 
 @dataclass(frozen=True)
@@ -52,12 +55,42 @@ def load_db_config(env_path: Path | None = None) -> DbConfig:
     except ValueError as exc:
         raise ValueError(f"Invalid MYSQL_PORT value: {port_raw!r}") from exc
 
+    if not (1 <= port <= 65535):
+        raise ValueError(f"MYSQL_PORT must be between 1 and 65535, got {port}")
+
+    ssl_ca_raw = os.getenv("MYSQL_SSL_CA", "").strip()
+    ssl_verify_cert = _parse_strict_bool(
+        os.getenv("MYSQL_SSL_VERIFY_CERT", "true"),
+        "MYSQL_SSL_VERIFY_CERT",
+    )
+    ssl_verify_identity = _parse_strict_bool(
+        os.getenv("MYSQL_SSL_VERIFY_IDENTITY", "true"),
+        "MYSQL_SSL_VERIFY_IDENTITY",
+    )
+
+    ssl_ca: str | None = None
+    if ssl_ca_raw:
+        if not ssl_verify_cert or not ssl_verify_identity:
+            raise ValueError(
+                "MYSQL_SSL_VERIFY_CERT and MYSQL_SSL_VERIFY_IDENTITY must be true when MYSQL_SSL_CA is configured."
+            )
+        ca_path = Path(ssl_ca_raw)
+        if not ca_path.is_absolute():
+            ca_path = PROJECT_ROOT / ca_path
+        resolved_ca = ca_path.resolve()
+        if not resolved_ca.is_file():
+            raise ValueError(f"MYSQL_SSL_CA file not found: {ssl_ca_raw!r}")
+        ssl_ca = str(resolved_ca)
+
     return DbConfig(
         host=host,
         port=port,
         user=user,
         password=password,
         database=database,
+        ssl_ca=ssl_ca,
+        ssl_verify_cert=ssl_verify_cert,
+        ssl_verify_identity=ssl_verify_identity,
     )
 
 
@@ -97,6 +130,34 @@ class SmtpConfig:
     from_email: str
 
 
+@dataclass(frozen=True)
+class ServerConfig:
+    """FastAPI server bind host and port loaded from environment variables."""
+
+    host: str
+    port: int
+
+
+def load_server_config(env_path: Path | None = None) -> ServerConfig:
+    """Load FastAPI bind host and port with local development defaults."""
+    target_env = env_path or (PROJECT_ROOT / ".env")
+    if target_env.exists():
+        load_dotenv(dotenv_path=target_env)
+
+    host = os.getenv("HOST", "127.0.0.1").strip() or "127.0.0.1"
+    port_raw = os.getenv("PORT", "8000").strip() or "8000"
+
+    try:
+        port = int(port_raw)
+    except ValueError as exc:
+        raise ValueError(f"Invalid PORT value: {port_raw!r}") from exc
+
+    if not (1 <= port <= 65535):
+        raise ValueError(f"PORT must be between 1 and 65535, got {port}")
+
+    return ServerConfig(host=host, port=port)
+
+
 def _parse_bool(raw: str, default: bool = False) -> bool:
     val = raw.strip().lower()
     if val in ("true", "1", "yes"):
@@ -104,6 +165,15 @@ def _parse_bool(raw: str, default: bool = False) -> bool:
     if val in ("false", "0", "no"):
         return False
     return default
+
+
+def _parse_strict_bool(raw: str, setting_name: str) -> bool:
+    val = raw.strip().lower()
+    if val in ("true", "1", "yes"):
+        return True
+    if val in ("false", "0", "no"):
+        return False
+    raise ValueError(f"Invalid boolean value for {setting_name}: {raw!r}")
 
 
 def load_auth_config(env_path: Path | None = None) -> AuthConfig:

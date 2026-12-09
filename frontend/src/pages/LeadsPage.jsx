@@ -12,7 +12,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { CheckCircle2, DollarSign, UserCheck, Users } from 'lucide-react';
+import { CheckCircle2, DollarSign, Search, UserCheck, Users, X } from 'lucide-react';
 import ApiStateNotice from '../components/ApiStateNotice';
 import KpiCard from '../components/KpiCard';
 import ChartCard from '../components/ChartCard';
@@ -32,11 +32,27 @@ export default function LeadsPage() {
   const [stage, setStage] = useState('all');
   const [status, setStatus] = useState('all');
   const [attributionType, setAttributionType] = useState('all');
+  const [searchInput, setSearchInput] = useState('');
+  const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+  const [cachedData, setCachedData] = useState(null);
 
   useEffect(() => {
     setPage(1);
   }, [dateRange]);
+
+  useEffect(() => {
+    const trimmed = searchInput.trim();
+    const timer = setTimeout(() => {
+      setSearch((prev) => {
+        if (prev !== trimmed) {
+          setPage(1);
+        }
+        return trimmed;
+      });
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
 
   const { data, loading, error, retry } = useApiQuery(
     (signal) =>
@@ -47,13 +63,22 @@ export default function LeadsPage() {
           stage,
           status,
           attributionType,
+          search,
           page,
           pageSize: PAGE_SIZE,
         },
         signal
       ),
-    [dateRange, channel, stage, status, attributionType, page]
+    [dateRange, channel, stage, status, attributionType, search, page]
   );
+
+  useEffect(() => {
+    if (data) {
+      setCachedData(data);
+    }
+  }, [data]);
+
+  const viewData = data || cachedData;
 
   return (
     <>
@@ -132,6 +157,35 @@ export default function LeadsPage() {
           </select>
         </div>
 
+        <div className="filter-field filter-search-field">
+          <div className="search-input-wrap">
+            <Search size={14} className="search-input-icon" aria-hidden="true" />
+            <input
+              type="text"
+              className="input-control search-input"
+              placeholder="Search Leads..."
+              aria-label="Search leads by ID, account, campaign, or channel"
+              title="Search leads by ID, account, campaign, or channel"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+            />
+            {searchInput && (
+              <button
+                type="button"
+                className="search-clear-btn"
+                aria-label="Clear lead search"
+                onClick={() => {
+                  setSearchInput('');
+                  setSearch('');
+                  setPage(1);
+                }}
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
+        </div>
+
         <button
           type="button"
           className="reset-btn"
@@ -140,6 +194,8 @@ export default function LeadsPage() {
             setStage('all');
             setStatus('all');
             setAttributionType('all');
+            setSearchInput('');
+            setSearch('');
             setPage(1);
           }}
         >
@@ -147,38 +203,40 @@ export default function LeadsPage() {
         </button>
       </div>
 
-      {(loading || error) && <ApiStateNotice loading={loading} error={error} onRetry={retry} />}
+      {(!viewData && loading) || error ? (
+        <ApiStateNotice loading={loading && !viewData} error={error} onRetry={retry} />
+      ) : null}
 
-      {!loading && !error && data && (
+      {!error && viewData && (
         <>
           <div className="kpi-grid">
             <KpiCard
               label="Total CRM Sample Leads"
-              value={data.kpis.totalLeads}
-              subtitle={`${data.kpis.disqualifiedCount} disqualified lead(s) included in scope`}
+              value={viewData.kpis.totalLeads}
+              subtitle={`${viewData.kpis.disqualifiedCount} disqualified lead(s) included in scope`}
               icon={Users}
             />
             <KpiCard
               label="Qualified Leads (MQL+)"
-              value={data.kpis.qualifiedCount}
+              value={viewData.kpis.qualifiedCount}
               subtitle="MQL, SQL, Opportunity & Won"
               icon={UserCheck}
             />
             <KpiCard
               label="Lead Conversion Rate"
-              value={formatPercent(data.kpis.conversionRatePct)}
-              subtitle={`${data.kpis.convertedCount} closed-won deals`}
+              value={formatPercent(viewData.kpis.conversionRatePct)}
+              subtitle={`${viewData.kpis.convertedCount} closed-won deals`}
               icon={CheckCircle2}
               tone="positive"
             />
             <KpiCard
               label="Revenue & Avg Deal Value"
-              value={`${formatCurrency(data.kpis.totalRevenue)} · ${formatCurrency(
-                data.kpis.avgDealValue
+              value={`${formatCurrency(viewData.kpis.totalRevenue)} · ${formatCurrency(
+                viewData.kpis.avgDealValue
               )}`}
               subtitle={`${formatCurrency(
-                data.kpis.attributedRevenue
-              )} attributed + ${formatCurrency(data.kpis.unattributedRevenue)} unattributed`}
+                viewData.kpis.attributedRevenue
+              )} attributed + ${formatCurrency(viewData.kpis.unattributedRevenue)} unattributed`}
               icon={DollarSign}
               tone="positive"
             />
@@ -190,7 +248,7 @@ export default function LeadsPage() {
               subtitle="Current stage snapshot across matching CRM lead records"
             >
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data.stageDistribution}>
+                <BarChart data={viewData.stageDistribution}>
                   <CartesianGrid {...chartTheme.gridProps} />
                   <XAxis dataKey="stage" tick={chartTheme.axisTick} />
                   <YAxis allowDecimals={false} tick={chartTheme.axisTick} />
@@ -204,11 +262,11 @@ export default function LeadsPage() {
               title="Leads Created vs. Converted Trend"
               subtitle="Acquisition & conversion count by lead created_date"
             >
-              {data.trend.length === 0 ? (
+              {viewData.trend.length === 0 ? (
                 <div className="empty-state">No lead records match the selected filters.</div>
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={data.trend}>
+                  <LineChart data={viewData.trend}>
                     <CartesianGrid {...chartTheme.gridProps} />
                     <XAxis dataKey="weekLabel" tick={chartTheme.axisTick} />
                     <YAxis allowDecimals={false} tick={chartTheme.axisTick} />
@@ -237,11 +295,11 @@ export default function LeadsPage() {
           <DataTable
             title="CRM Lead Records (Synthetic — No PII)"
             subtitle="Server-paginated from MySQL vw_lead_analytics"
-            rows={data.rows}
+            rows={viewData.rows}
             serverPagination={{
-              page: data.pagination.page,
-              totalPages: data.pagination.totalPages,
-              totalItems: data.pagination.totalItems,
+              page: viewData.pagination.page,
+              totalPages: viewData.pagination.totalPages,
+              totalItems: viewData.pagination.totalItems,
               onPageChange: setPage,
             }}
             columns={[

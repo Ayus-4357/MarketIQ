@@ -10,4 +10,12 @@ if str(SRC_DIR) not in sys.path:
 
 
 if __name__ == "__main__":
-    uvicorn.run("marketing_pulse.api.main:app", host="127.0.0.1", port=8000, reload=False)
+    from marketing_pulse.config import load_server_config
+
+    server_config = load_server_config()
+    uvicorn.run(
+        "marketing_pulse.api.main:app",
+        host=server_config.host,
+        port=server_config.port,
+        reload=False,
+    )

@@ -1,5 +1,6 @@
 """Integration and validation tests for Marketing Pulse FastAPI analytics endpoints."""
 
+from pathlib import Path
 from typing import Iterator
 from uuid import uuid4
 
@@ -8,7 +9,7 @@ import pytest
 
 from marketing_pulse.api.auth_security import login_rate_limiter
 from marketing_pulse.api.main import create_app
-from marketing_pulse.config import load_db_config
+from marketing_pulse.config import DbConfig, load_db_config, load_server_config
 from marketing_pulse.db import get_connection
 
 
@@ -214,3 +215,165 @@ def test_database_failure_returns_safe_503(
     assert resp.status_code == 503
     assert resp.json() == {"detail": "Database service unavailable."}
     assert "synthetic_secret_should_not_leak" not in resp.text
+
+
+def test_load_server_config_defaults_and_overrides(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    missing_env = tmp_path / ".env"
+    monkeypatch.delenv("HOST", raising=False)
+    monkeypatch.delenv("PORT", raising=False)
+
+    default_cfg = load_server_config(env_path=missing_env)
+    assert default_cfg.host == "127.0.0.1"
+    assert default_cfg.port == 8000
+
+    monkeypatch.setenv("HOST", "0.0.0.0")
+    monkeypatch.setenv("PORT", "9090")
+    prod_cfg = load_server_config(env_path=missing_env)
+    assert prod_cfg.host == "0.0.0.0"
+    assert prod_cfg.port == 9090
+
+
+@pytest.mark.parametrize("bad_port", ["abc", "0", "65536"])
+def test_load_server_config_rejects_invalid_port(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, bad_port: str
+) -> None:
+    monkeypatch.setenv("PORT", bad_port)
+    with pytest.raises(ValueError):
+        load_server_config(env_path=tmp_path / ".env")
+
+
+def test_load_db_config_local_without_tls_preserves_connect_kwargs(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    missing_env = tmp_path / ".env"
+    monkeypatch.setenv("MYSQL_HOST", "localhost")
+    monkeypatch.setenv("MYSQL_PORT", "3306")
+    monkeypatch.setenv("MYSQL_USER", "local_user")
+    monkeypatch.setenv("MYSQL_PASSWORD", "local_pass")
+    monkeypatch.setenv("MYSQL_DATABASE", "marketing_pulse")
+    monkeypatch.delenv("MYSQL_SSL_CA", raising=False)
+    monkeypatch.delenv("MYSQL_SSL_VERIFY_CERT", raising=False)
+    monkeypatch.delenv("MYSQL_SSL_VERIFY_IDENTITY", raising=False)
+
+    cfg = load_db_config(env_path=missing_env)
+    assert cfg.ssl_ca is None
+    assert cfg.ssl_verify_cert is True
+    assert cfg.ssl_verify_identity is True
+
+    captured: dict = {}
+
+    class _DummyConn:
+        def close(self) -> None:
+            captured["closed"] = True
+
+    def _fake_connect(**kwargs):
+        captured["kwargs"] = kwargs
+        return _DummyConn()
+
+    monkeypatch.setattr("marketing_pulse.db.mysql.connector.connect", _fake_connect)
+    with get_connection(cfg):
+        pass
+
+    assert captured["kwargs"] == {
+        "host": "localhost",
+        "port": 3306,
+        "user": "local_user",
+        "password": "local_pass",
+        "database": "marketing_pulse",
+    }
+    assert captured["closed"] is True
+
+
+def test_load_db_config_tidb_tls_passes_ssl_kwargs(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    missing_env = tmp_path / ".env"
+    ca_file = tmp_path / "isrgrootx1.pem"
+    ca_file.write_text("-----BEGIN CERTIFICATE-----\nTEST\n-----END CERTIFICATE-----\n", encoding="utf-8")
+
+    monkeypatch.setenv("MYSQL_HOST", "gateway01.ap-southeast-1.prod.aws.tidbcloud.com")
+    monkeypatch.setenv("MYSQL_PORT", "4000")
+    monkeypatch.setenv("MYSQL_USER", "cluster123.app")
+    monkeypatch.setenv("MYSQL_PASSWORD", "tidb_test_pass")
+    monkeypatch.setenv("MYSQL_DATABASE", "marketing_pulse")
+    monkeypatch.setenv("MYSQL_SSL_CA", str(ca_file))
+    monkeypatch.setenv("MYSQL_SSL_VERIFY_CERT", "true")
+    monkeypatch.setenv("MYSQL_SSL_VERIFY_IDENTITY", "true")
+
+    cfg = load_db_config(env_path=missing_env)
+    assert cfg.host == "gateway01.ap-southeast-1.prod.aws.tidbcloud.com"
+    assert cfg.port == 4000
+    assert cfg.ssl_ca == str(ca_file.resolve())
+    assert cfg.ssl_verify_cert is True
+    assert cfg.ssl_verify_identity is True
+
+    captured: dict = {}
+
+    class _DummyConn:
+        def close(self) -> None:
+            captured["closed"] = True
+
+    def _fake_connect(**kwargs):
+        captured["kwargs"] = kwargs
+        return _DummyConn()
+
+    monkeypatch.setattr("marketing_pulse.db.mysql.connector.connect", _fake_connect)
+    with get_connection(cfg):
+        pass
+
+    assert captured["kwargs"]["ssl_ca"] == str(ca_file.resolve())
+    assert captured["kwargs"]["ssl_verify_cert"] is True
+    assert captured["kwargs"]["ssl_verify_identity"] is True
+    assert captured["closed"] is True
+
+
+def test_load_db_config_rejects_invalid_tls_settings(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    missing_env = tmp_path / ".env"
+    ca_file = tmp_path / "ca.pem"
+    ca_file.write_text("-----BEGIN CERTIFICATE-----\nTEST\n-----END CERTIFICATE-----\n", encoding="utf-8")
+
+    monkeypatch.setenv("MYSQL_USER", "tidb_user")
+    monkeypatch.setenv("MYSQL_PASSWORD", "tidb_pass")
+    monkeypatch.setenv("MYSQL_PORT", "4000")
+
+    # Missing CA file
+    monkeypatch.setenv("MYSQL_SSL_CA", str(tmp_path / "missing-ca.pem"))
+    monkeypatch.delenv("MYSQL_SSL_VERIFY_CERT", raising=False)
+    monkeypatch.delenv("MYSQL_SSL_VERIFY_IDENTITY", raising=False)
+    with pytest.raises(ValueError, match="MYSQL_SSL_CA file not found"):
+        load_db_config(env_path=missing_env)
+
+    # Disabling verification with CA configured is rejected
+    monkeypatch.setenv("MYSQL_SSL_CA", str(ca_file))
+    monkeypatch.setenv("MYSQL_SSL_VERIFY_CERT", "false")
+    with pytest.raises(ValueError, match="must be true"):
+        load_db_config(env_path=missing_env)
+
+    monkeypatch.setenv("MYSQL_SSL_VERIFY_CERT", "true")
+    monkeypatch.setenv("MYSQL_SSL_VERIFY_IDENTITY", "false")
+    with pytest.raises(ValueError, match="must be true"):
+        load_db_config(env_path=missing_env)
+
+    # Invalid boolean is rejected
+    monkeypatch.setenv("MYSQL_SSL_VERIFY_IDENTITY", "maybe")
+    with pytest.raises(ValueError, match="Invalid boolean"):
+        load_db_config(env_path=missing_env)
+
+    # Direct get_connection guard against disabled verification
+    unsafe_cfg = DbConfig(
+        host="gateway01.example.com",
+        port=4000,
+        user="u",
+        password="p",
+        database="marketing_pulse",
+        ssl_ca=str(ca_file),
+        ssl_verify_cert=False,
+        ssl_verify_identity=True,
+    )
+    with pytest.raises(ValueError, match="verification must remain enabled"):
+        with get_connection(unsafe_cfg):
+            pass

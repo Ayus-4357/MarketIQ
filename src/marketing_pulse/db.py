@@ -27,6 +27,14 @@ def get_connection(config: DbConfig, use_database: bool = True) -> Iterator[MySQ
     }
     if use_database:
         connect_kwargs["database"] = config.database
+    if config.ssl_ca:
+        if not config.ssl_verify_cert or not config.ssl_verify_identity:
+            raise ValueError(
+                "TLS certificate and identity verification must remain enabled when ssl_ca is configured."
+            )
+        connect_kwargs["ssl_ca"] = config.ssl_ca
+        connect_kwargs["ssl_verify_cert"] = True
+        connect_kwargs["ssl_verify_identity"] = True
 
     try:
         conn = mysql.connector.connect(**connect_kwargs)

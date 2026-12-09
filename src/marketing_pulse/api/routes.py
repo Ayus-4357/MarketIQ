@@ -146,6 +146,7 @@ def leads(
     stage: LeadStageFilter = Query(default="all"),
     status: LeadStatusFilter = Query(default="all"),
     attribution_type: AttributionTypeFilter = Query(default="all"),
+    search: str = Query(default="", max_length=120),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
 ) -> dict:
@@ -161,6 +162,7 @@ def leads(
             stage=stage,
             status=status,
             attribution_type=attribution_type,
+            search=search,
             page=page,
             page_size=page_size,
         )

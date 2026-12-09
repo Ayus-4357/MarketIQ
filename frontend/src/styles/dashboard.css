@@ -1177,6 +1177,57 @@ select {
 }
 
 /* Tables */
+.filter-search-field {
+  flex: 1 1 190px;
+  min-width: 170px;
+  max-width: 280px;
+}
+
+.search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.search-input-icon {
+  position: absolute;
+  left: 10px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.input-control.search-input {
+  width: 100%;
+  background: var(--bg-input);
+  padding: 6px 28px 6px 30px;
+  font-size: 12.5px;
+}
+
+.input-control.search-input:focus {
+  border-color: var(--accent-teal);
+  box-shadow: 0 0 0 2px var(--accent-teal-soft);
+}
+
+.search-clear-btn {
+  position: absolute;
+  right: 6px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.search-clear-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+}
+
 .table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -1434,6 +1485,11 @@ select {
 
   .chart-body {
     height: 250px;
+  }
+
+  .filter-search-field {
+    flex: 1 1 100%;
+    max-width: 100%;
   }
 }
 

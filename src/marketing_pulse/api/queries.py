@@ -620,6 +620,7 @@ def get_leads_data(
     stage: str = "all",
     status: str = "all",
     attribution_type: str = "all",
+    search: str = "",
     page: int = 1,
     page_size: int = 20,
 ) -> dict[str, Any]:
@@ -646,6 +647,12 @@ def get_leads_data(
     if attribution_type != "all":
         clauses.append("attribution_type = %s")
         params.append(attribution_type)
+    if search.strip():
+        like_val = f"%{search.strip()}%"
+        clauses.append(
+            "(lead_id LIKE %s OR account_name LIKE %s OR COALESCE(campaign_name, '') LIKE %s OR COALESCE(channel, '') LIKE %s)"
+        )
+        params.extend([like_val, like_val, like_val, like_val])
 
     all_matching = fetch_all_dicts(
         conn,

@@ -126,12 +126,14 @@ export default function DataTable({
                 {visibleRows.map((row, idx) => (
                   <tr
                     key={
-                      row.id ||
-                      row.campaign_id ||
-                      row.account_id ||
-                      row.lead_id ||
-                      row.run_id ||
                       row.issue_id ||
+                      row.lead_id ||
+                      row.account_id ||
+                      row.campaign_id ||
+                      row.run_id ||
+                      row.channel ||
+                      row.stage_name ||
+                      row.id ||
                       idx
                     }
                   >
