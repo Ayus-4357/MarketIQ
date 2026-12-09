@@ -30,6 +30,7 @@ function getUserInitials(fullName, email) {
 
 export default function Topbar({
   title,
+  subtitle,
   breadcrumb,
   dateRange,
   onDateRangeChange,
@@ -87,8 +88,11 @@ export default function Topbar({
         </button>
 
         <div className="page-heading">
-          <span className="page-breadcrumb">MarketIQ / {breadcrumb}</span>
           <h1 className="page-title">{title}</h1>
+          <span className="page-breadcrumb">
+            MarketIQ / {breadcrumb}
+            {subtitle ? ` · ${subtitle}` : ''}
+          </span>
         </div>
       </div>
 

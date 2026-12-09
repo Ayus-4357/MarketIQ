@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowDownUp } from 'lucide-react';
+import { ArrowDown, ArrowDownUp, ArrowUp } from 'lucide-react';
 
 export default function DataTable({
   title,
@@ -83,31 +83,58 @@ export default function DataTable({
             <table className="data-table">
               <thead>
                 <tr>
-                  {columns.map((col) => (
-                    <th
-                      key={col.key}
-                      className={col.sortable ? 'sortable' : ''}
-                      onClick={() => handleSort(col)}
-                    >
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                        {col.label}
-                        {col.sortable && (
-                          <ArrowDownUp
-                            size={11}
-                            style={{
-                              opacity: sortKey === col.key ? 1 : 0.35,
-                              color: sortKey === col.key ? 'var(--accent-indigo)' : 'inherit',
-                            }}
-                          />
-                        )}
-                      </span>
-                    </th>
-                  ))}
+                  {columns.map((col) => {
+                    const isSorted = sortKey === col.key;
+                    const ariaSort = col.sortable
+                      ? isSorted
+                        ? sortDir === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                      : undefined;
+
+                    return (
+                      <th
+                        key={col.key}
+                        className={col.sortable ? 'sortable' : ''}
+                        onClick={() => handleSort(col)}
+                        aria-sort={ariaSort}
+                      >
+                        <span className="th-inner">
+                          {col.label}
+                          {col.sortable && (
+                            <span
+                              className={`sort-icon ${isSorted ? 'active' : ''}`}
+                              aria-hidden="true"
+                            >
+                              {!isSorted ? (
+                                <ArrowDownUp size={11} />
+                              ) : sortDir === 'asc' ? (
+                                <ArrowUp size={11} />
+                              ) : (
+                                <ArrowDown size={11} />
+                              )}
+                            </span>
+                          )}
+                        </span>
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
               <tbody>
                 {visibleRows.map((row, idx) => (
-                  <tr key={row.id || row.campaign_id || row.account_id || row.lead_id || row.run_id || row.issue_id || idx}>
+                  <tr
+                    key={
+                      row.id ||
+                      row.campaign_id ||
+                      row.account_id ||
+                      row.lead_id ||
+                      row.run_id ||
+                      row.issue_id ||
+                      idx
+                    }
+                  >
                     {columns.map((col) => (
                       <td
                         key={col.key}
@@ -127,7 +154,9 @@ export default function DataTable({
           {totalPages > 1 && (
             <div className="table-footer">
               <span>
-                Page {safePage} of {totalPages}
+                Page <strong className="mono">{safePage}</strong> of{' '}
+                <strong className="mono">{totalPages}</strong> ·{' '}
+                <span className="mono">{totalItems}</span> total rows
               </span>
               <div className="pagination-btns">
                 <button

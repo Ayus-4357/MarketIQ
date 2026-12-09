@@ -6,7 +6,7 @@ Use this file when starting a new conversation so work resumes seamlessly from t
 
 ## 1. Current Verified State (As of 2026-12-08)
 
-- **Completed Phase:** Phases 0–5 + Full Authentication & Session Security System + Frontend UX Polish (Profile Dropdown, Sticky Navigation & Dark/Light Theme Support).
+- **Completed Phase:** Phases 0–5 + Auth + UX Polish + MarketIQ Rebranding + Pre-GitHub Cleanup + Option 5 Redesign (Stage 1 Chrome & Stage 2 Executive Overview Components Complete; Stage 3 Pending Approval).
 - **Verified Environment:**
   - Python `3.14.2` virtual environment created at `.venv/`.
   - Phase 1 dependencies installed in `.venv/` and import-verified:
@@ -28,7 +28,7 @@ Use this file when starting a new conversation so work resumes seamlessly from t
   - React auth integrated (`AuthContext.jsx`, `ProtectedRoute.jsx`, `LoginPage.jsx`, `SignupPage.jsx`, `ForgotPasswordPage.jsx`, `ResetPasswordPage.jsx`, `ProfilePage.jsx`) using `credentials: 'include'`.
   - Verification: `npm --prefix frontend run build` (`2045` modules, `✓ built in 4.26s`), `pytest -v` (`42 passed in 4.40s` across `test_api.py`, `test_auth.py`, `test_etl_pipeline.py`, `test_sql_analytics.py`), and headless Chrome CDP checks verified MarketIQ branding, `MarketIQLogo.jsx` + `favicon.svg`, sticky layout across all 8 routes, and `mp_theme` persistence across real `Page.reload()`, navigation, logout, and login.
   - Frontend UX & Branding: **MarketIQ** branding (`B2B Marketing Intelligence & Analytics Platform`) with standalone SVG `MarketIQLogo.jsx` and `frontend/public/favicon.svg`, `ThemeContext.jsx` reading `mp_theme` from `localStorage` first + synchronous `useLayoutEffect` & `frontend/index.html` pre-render script, full `[data-theme="light"]` tokens (`tokens.css`, `dashboard.css`), dynamic `useChartTheme()` across all 8 dashboard pages, `Topbar.jsx` initials avatar + profile dropdown + theme toggle, `ProfilePage.jsx` `#change-password` anchor scroll/focus, viewport-locked `.app-shell` (`100dvh`), and uniform sticky `.filter-bar` across all 8 dashboard pages.
-  - Pre-GitHub cleanup: hardened root `.gitignore`, updated `README.md`, `.env.example` header, `email_service.py` email brand text, and sanitized `Project.md` (no Git repository initialized yet; `.env` verified untouched and ignored).
+  - Option 5 Redesign (Stages 1–2): Updated design tokens (`tokens.css`, `dashboard.css`, `chartTheme.js`), teal/gold `MarketIQLogo.jsx` + `favicon.svg`, `Sidebar.jsx`, `Topbar.jsx`, `Layout.jsx`, horizontal `KpiCard.jsx`, `ChartCard.jsx`, sortable `DataTable.jsx`, `CommandCenterVisuals.jsx` (`FunnelTrapezoidPanel`, `RegionalInsightsPanel`, `TopCampaignRoiPanel`), and `OverviewPage.jsx` (`Marketing Command Center`) using unmodified live FastAPI endpoints. Remaining 7 dashboard pages await Stage 3 approval.
   - Note: Local `.env` has `JWT_SECRET_KEY` and `COOKIE_SECURE=false` configured; `SMTP_*` credentials are not configured yet, so `/forgot-password` returns honest `503` until real SMTP settings are added.
 - **Not Yet Implemented / Deferred:**
   - Manual Chrome/Edge visual click-through of login, protected dashboard pages, `/profile`, and logout at `http://127.0.0.1:5173/`.
@@ -73,7 +73,6 @@ Use this file when starting a new conversation so work resumes seamlessly from t
 
 ## 4. Exact Next Task
 
-**Manual Browser Inspection & Optional SMTP / Phase 6 / Interview Prep:**
-1. Open `http://127.0.0.1:5173/` in Chrome/Edge (with `run_api.py` running on `127.0.0.1:8000` and Vite on `127.0.0.1:5173`) to test `/signup`, `/login`, all 8 protected dashboard pages, `/profile` password change, and logout.
-2. Optionally configure real `SMTP_*` values in `.env` to test live `/forgot-password` email delivery.
-3. Decide whether to evaluate optional Phase 6 (Apache Airflow — requires WSL2/Docker check) or finalize interview walkthrough notes (`Project.md` Sections 14–15).
+**Review Stage 2 & Proceed to Stage 3 (Upon User Approval):**
+1. Inspect `Marketing Command Center` (`/`) at `http://127.0.0.1:5173/` across Dark & Light themes, desktop (`1280px+`), tablet (`1024px`), and mobile (`375px`).
+2. After approval, apply Option 5 series colors and visual consistency across the remaining 7 dashboard pages (`Campaigns`, `Accounts`, `Leads`, `Channels`, `Funnel`, `Pipeline`, `Data Quality`) + `ProfilePage`/Auth pages in **Stage 3**, followed by full **Stage 4** regression testing.

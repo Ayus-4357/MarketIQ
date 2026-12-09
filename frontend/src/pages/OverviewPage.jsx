@@ -17,7 +17,7 @@ import {
 import {
   Activity,
   CheckCircle2,
-  DollarSign,
+  Target,
   TrendingUp,
   Users,
   Wallet,
@@ -27,9 +27,18 @@ import KpiCard from '../components/KpiCard';
 import ChartCard from '../components/ChartCard';
 import DataTable from '../components/DataTable';
 import StatusBadge from '../components/StatusBadge';
+import {
+  FunnelTrapezoidPanel,
+  RegionalInsightsPanel,
+  TopCampaignRoiPanel,
+} from '../components/CommandCenterVisuals';
 import { useChartTheme } from '../components/chartTheme';
 import useApiQuery from '../hooks/useApiQuery';
-import { fetchOverviewData } from '../services/analyticsService';
+import {
+  fetchAccountIntelligenceData,
+  fetchFunnelAnalysisData,
+  fetchOverviewData,
+} from '../services/analyticsService';
 import { formatCurrency, formatNumber, formatPercent, formatRoi } from '../utils/formatters';
 
 export default function OverviewPage() {
@@ -39,11 +48,21 @@ export default function OverviewPage() {
   const [region, setRegion] = useState('all');
 
   const { data, loading, error, retry } = useApiQuery(
-    (signal) => fetchOverviewData({ dateRange, channel, region }, signal),
+    async (signal) => {
+      const [overview, funnel, accounts] = await Promise.all([
+        fetchOverviewData({ dateRange, channel, region }, signal),
+        fetchFunnelAnalysisData({ channel, region }, signal),
+        fetchAccountIntelligenceData({ region }, signal),
+      ]);
+      return { overview, funnel, accounts };
+    },
     [dateRange, channel, region]
   );
 
-  const latestRun = data?.kpis?.latestRun;
+  const overview = data?.overview;
+  const funnel = data?.funnel;
+  const accounts = data?.accounts;
+  const latestRun = overview?.kpis?.latestRun;
 
   return (
     <>
@@ -94,58 +113,112 @@ export default function OverviewPage() {
 
       {(loading || error) && <ApiStateNotice loading={loading} error={error} onRetry={retry} />}
 
-      {!loading && !error && data && (
+      {!loading && !error && overview && (
         <>
-          <div className="kpi-grid cols-6">
+          <div className="kpi-grid">
             <KpiCard
-              label="Total Ad Spend"
-              value={formatCurrency(data.kpis.totalSpend)}
+              label="Total Spend"
+              value={formatCurrency(overview.kpis.totalSpend)}
               subtitle="Paid & program media spend"
               icon={Wallet}
+              accent="teal"
             />
             <KpiCard
-              label="Attributed Revenue"
-              value={formatCurrency(data.kpis.attributedRevenue)}
-              subtitle={`Direct campaign_id · +${formatCurrency(
-                data.kpis.unattributedRevenue
-              )} unattributed`}
-              icon={DollarSign}
+              label="Attributed Leads"
+              value={formatNumber(overview.kpis.totalLeads)}
+              subtitle={`${formatPercent(overview.kpis.conversionRatePct)} lead-to-win rate`}
+              icon={Users}
+              accent="teal"
+            />
+            <KpiCard
+              label="Conversions"
+              value={formatNumber(overview.kpis.totalConversions)}
+              subtitle={`${formatCurrency(overview.kpis.attributedRevenue)} attributed`}
+              icon={Target}
+              accent="gold"
               tone="positive"
             />
             <KpiCard
               label="Blended ROI"
-              value={formatRoi(data.kpis.blendedRoiPct)}
-              subtitle="(Revenue - Spend) / Spend"
+              value={formatRoi(overview.kpis.blendedRoiPct)}
+              subtitle="(Attributed Rev - Spend) / Spend"
               icon={TrendingUp}
-              tone={data.kpis.blendedRoiPct > 0 ? 'positive' : 'neutral'}
+              accent="positive"
+              tone={overview.kpis.blendedRoiPct > 0 ? 'positive' : 'neutral'}
             />
-            <KpiCard
-              label="Attributed Leads & Conv."
-              value={`${formatNumber(data.kpis.totalLeads)} (${formatPercent(
-                data.kpis.conversionRatePct
-              )})`}
-              subtitle={`${formatNumber(data.kpis.totalConversions)} closed-won conversions`}
-              icon={Users}
-            />
-            <KpiCard
-              label="Avg Account Pulse Score"
-              value={data.kpis.avgPulseScore.toFixed(1)}
-              subtitle="Deterministic rule-based engagement"
-              icon={Activity}
-            />
-            <KpiCard
-              label="Latest ETL Run"
-              value={latestRun ? latestRun.status : 'N/A'}
+          </div>
+
+          <div className="executive-telemetry-strip">
+            <div className="telemetry-item">
+              <Activity size={14} style={{ color: 'var(--accent-teal-text)' }} />
+              <span className="telemetry-label">Avg Account Pulse Score (Rule-Based, Not AI):</span>
+              <strong className="mono">{overview.kpis.avgPulseScore.toFixed(1)}</strong>
+            </div>
+
+            <div className="telemetry-item">
+              <span className="telemetry-label">Unattributed CRM Revenue:</span>
+              <strong className="mono">{formatCurrency(overview.kpis.unattributedRevenue)}</strong>
+            </div>
+
+            <div className="telemetry-item">
+              <CheckCircle2
+                size={14}
+                style={{
+                  color:
+                    latestRun?.status === 'FAILED'
+                      ? 'var(--status-danger-text)'
+                      : 'var(--accent-gold-text)',
+                }}
+              />
+              <span className="telemetry-label">Latest ETL Run:</span>
+              <StatusBadge value={latestRun ? latestRun.status : 'N/A'} />
+              {latestRun && (
+                <span className="mono">
+                  {formatNumber(latestRun.rows_loaded)} loaded ·{' '}
+                  {formatNumber(latestRun.rows_quarantined)} quarantined
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="command-center-grid">
+            <ChartCard
+              title="Leads & Accounts by Region"
               subtitle={
-                latestRun
-                  ? `${formatNumber(latestRun.rows_loaded)} rows loaded · ${
-                      latestRun.rows_quarantined
-                    } quarantined`
-                  : 'No runs recorded'
+                dateRange !== 'all'
+                  ? 'All loaded account history (region filter active)'
+                  : 'Real regional distribution from vw_account_pulse'
               }
-              icon={CheckCircle2}
-              tone={latestRun?.status === 'FAILED' ? 'negative' : 'positive'}
-            />
+              autoHeight
+            >
+              <RegionalInsightsPanel
+                accountsRows={accounts?.rows || []}
+                selectedRegion={region}
+              />
+            </ChartCard>
+
+            <ChartCard
+              title="Funnel Performance"
+              subtitle={
+                dateRange !== 'all'
+                  ? 'All loaded CRM snapshots (channel & region filtered)'
+                  : 'Lead to Closed-Won snapshot progression'
+              }
+              autoHeight
+            >
+              <FunnelTrapezoidPanel
+                stages={funnel?.stages || []}
+                disqualifiedTotal={funnel?.kpis?.disqualifiedLeadsTotal || 0}
+              />
+            </ChartCard>
+
+            <ChartCard
+              title="Campaign ROI (Top 5)"
+              subtitle="Top campaigns ranked by attributed revenue"
+              autoHeight
+            >
+              <TopCampaignRoiPanel campaigns={overview.topCampaigns || []} />
+            </ChartCard>
           </div>
 
           <div className="charts-grid">
@@ -153,11 +226,11 @@ export default function OverviewPage() {
               title="Spend vs. Attributed Revenue Trend"
               subtitle="Daily performance across active filter scope"
             >
-              {data.trend.length === 0 ? (
+              {overview.trend.length === 0 ? (
                 <div className="empty-state">No trend records match the selected filters.</div>
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={data.trend}>
+                  <LineChart data={overview.trend}>
                     <CartesianGrid {...chartTheme.gridProps} />
                     <XAxis dataKey="weekLabel" tick={chartTheme.axisTick} />
                     <YAxis
@@ -165,7 +238,9 @@ export default function OverviewPage() {
                       tickFormatter={(v) => `$${Math.round(v / 1000)}k`}
                     />
                     <Tooltip
-                      contentStyle={chartTheme.tooltipStyle} labelStyle={chartTheme.tooltipLabelStyle} itemStyle={chartTheme.tooltipItemStyle}
+                      contentStyle={chartTheme.tooltipStyle}
+                      labelStyle={chartTheme.tooltipLabelStyle}
+                      itemStyle={chartTheme.tooltipItemStyle}
                       formatter={(val) => formatCurrency(val)}
                     />
                     <Legend wrapperStyle={chartTheme.legendStyle} />
@@ -173,7 +248,7 @@ export default function OverviewPage() {
                       type="monotone"
                       dataKey="spend"
                       name="Ad Spend"
-                      stroke="#6366F1"
+                      stroke={chartTheme.series.secondary}
                       strokeWidth={2.5}
                       dot={{ r: 3 }}
                     />
@@ -181,7 +256,7 @@ export default function OverviewPage() {
                       type="monotone"
                       dataKey="attributed_revenue"
                       name="Attributed Revenue"
-                      stroke="#10B981"
+                      stroke={chartTheme.series.primary}
                       strokeWidth={2.5}
                       dot={{ r: 3 }}
                     />
@@ -194,12 +269,12 @@ export default function OverviewPage() {
               title="ROI % by Marketing Channel"
               subtitle="Calculated from channel totals; $0 spend channels return NULL (excluded from bars)"
             >
-              {data.roiByChannel.filter((item) => item.roi_pct !== null).length === 0 ? (
+              {overview.roiByChannel.filter((item) => item.roi_pct !== null).length === 0 ? (
                 <div className="empty-state">No paid channel ROI records match the filters.</div>
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
-                    data={data.roiByChannel.filter((item) => item.roi_pct !== null)}
+                    data={overview.roiByChannel.filter((item) => item.roi_pct !== null)}
                     layout="vertical"
                     margin={{ left: 28, right: 16 }}
                   >
@@ -207,17 +282,23 @@ export default function OverviewPage() {
                     <XAxis type="number" tick={chartTheme.axisTick} tickFormatter={(v) => `${v}%`} />
                     <YAxis dataKey="channel" type="category" width={115} tick={chartTheme.axisTick} />
                     <Tooltip
-                      contentStyle={chartTheme.tooltipStyle} labelStyle={chartTheme.tooltipLabelStyle} itemStyle={chartTheme.tooltipItemStyle}
+                      contentStyle={chartTheme.tooltipStyle}
+                      labelStyle={chartTheme.tooltipLabelStyle}
+                      itemStyle={chartTheme.tooltipItemStyle}
                       formatter={(val) => `${val}%`}
                     />
                     <ReferenceLine x={0} stroke={chartTheme.referenceLineStroke} />
                     <Bar dataKey="roi_pct" name="ROI %" radius={[0, 4, 4, 0]}>
-                      {data.roiByChannel
+                      {overview.roiByChannel
                         .filter((item) => item.roi_pct !== null)
                         .map((entry) => (
                           <Cell
                             key={entry.channel}
-                            fill={entry.roi_pct >= 0 ? '#10B981' : '#F43F5E'}
+                            fill={
+                              entry.roi_pct >= 0
+                                ? chartTheme.series.primary
+                                : chartTheme.series.danger
+                            }
                           />
                         ))}
                     </Bar>
@@ -231,7 +312,7 @@ export default function OverviewPage() {
             <DataTable
               title="Top 5 Campaigns by Attributed Revenue"
               subtitle="Sorted descending by attributed revenue"
-              rows={data.topCampaigns}
+              rows={overview.topCampaigns}
               pageSize={5}
               columns={[
                 { key: 'campaign_name', label: 'Campaign', primary: true, sortable: true },
@@ -262,8 +343,8 @@ export default function OverviewPage() {
 
             <DataTable
               title="Top 5 Engaged Accounts"
-              subtitle="Ranked by explainable rule-based Pulse Score"
-              rows={data.topAccounts}
+              subtitle="Ranked by explainable rule-based Pulse Score (not AI)"
+              rows={overview.topAccounts}
               pageSize={5}
               columns={[
                 { key: 'account_name', label: 'Account', primary: true, sortable: true },

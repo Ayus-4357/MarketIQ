@@ -171,3 +171,13 @@ Record of key architectural, technology, modeling, and scope decisions, includin
 - **Key Implementation Choices:**
   - `Topbar.jsx` reads authenticated identity (`full_name`, `email`, `role`) exclusively from `AuthContext` (`/api/v1/auth/me`) and provides `My Profile` (`/profile`), `Change Password` (`/profile#change-password`), and `Logout` in an accessible dropdown closing on outside click, Escape, or navigation.
   - Replaced document-level sticky topbar positioning with a dedicated `.page-content` vertical scroll container (`flex: 1; min-height: 0; overflow-y: auto; z-index: 1`) beneath a non-scrolling `.topbar` (`flex-shrink: 0; z-index: 30`) inside a `100dvh` `.app-shell`, keeping `.sidebar` (`z-index: 40`) and `.sidebar-backdrop` (`z-index: 35`) above `.topbar`, preserving `.auth-shell` body scrolling on auth routes, and making `.filter-bar` uniformly sticky (`top: 0; z-index: 20` inside `.page-content`) across all 8 dashboard pages (reverting to `position: static` below `767px` width or `540px` height), while keeping KPI cards, info banners, charts, and tables non-sticky.
+
+---
+
+## DEC-017: Option 5 Enterprise Executive Command Center Redesign (Stages 1–2)
+- **Date:** 2026-12-09
+- **Decision:** Align the frontend visually to the approved **Option 5** reference (`#06131D` deep navy, `#0D9488 -> #14B8A6` teal/turquoise, `#D9B45A / #E2C16B` muted gold in dark mode; `#F5F4EE` warm off-white, `#FFFFFF` cards, `#0F766E` forest teal, `#B08328` antique gold in light mode) using frontend-only changes backed strictly by unmodified FastAPI endpoints.
+- **Key Implementation Choices:**
+  - **No Fake Maps / Regional Fabrication:** Adapted the Option 5 regional breakdown panel (`RegionalInsightsPanel`) to aggregate real `region` rows (`North America`, `EMEA`, `APAC`) returned by `GET /api/v1/accounts/intelligence` instead of inventing an India map or synthetic state percentages.
+  - **Real Trapezoid Funnel & Zero-Spend ROI Safety:** `FunnelTrapezoidPanel` renders SVG polygons proportional to cumulative active stages from `GET /api/v1/funnel` while displaying `Disqualified` lead counts separately; `TopCampaignRoiPanel` handles `Spend = $0` / `roi_pct = null` cleanly as `N/A`.
+  - **Preserving All 6 Overview Metrics:** Placed the 4 core executive metrics in the primary Option 5 horizontal KPI row and surfaced `Avg Account Pulse Score (Rule-Based, Not AI)`, `Unattributed CRM Revenue`, and `Latest ETL Run` in a compact telemetry strip immediately beneath so zero backend metrics are dropped.

@@ -203,3 +203,19 @@ Chronological record of environment findings, errors encountered, root causes, a
   1. Removed hardcoded `data-theme="dark"` from `<html>` in `frontend/index.html`, updated the pre-render `<script>` to apply `mp_theme` from `localStorage` (defaulting DOM to `'dark'` only when unset without mutating `localStorage`), and updated `ThemeContext.jsx` (`readStoredTheme()`, `useLayoutEffect`, and synchronous persistence in `setTheme`/`toggleTheme`) so `localStorage.getItem('mp_theme')` is authoritative on initialization and toggle.
   2. Created standalone SVG component `MarketIQLogo.jsx` + `frontend/public/favicon.svg` (ascending bars + orbit pulse curve over a blue/indigo/cyan rounded-square badge) and updated all visible frontend branding to **MarketIQ** (`B2B Marketing Intelligence` / `B2B Marketing Intelligence & Analytics Platform`).
 - **Status:** Resolved (`vite build` passed `2045` modules, `pytest -v` passed `42`, and headless Chrome confirmed Light/Dark persistence across `Page.reload()`, route navigation, logout, and login).
+
+---
+
+## 2026-12-09 — Option 5 Redesign (Stage 1 & Stage 2)
+
+### Issue 22: Topbar subtitle caused `1280px` wrap & funnel stage `pct_of_top` field name mismatch
+- **Steps:**
+  1. Inspecting Stage 1 `Marketing Command Center` topbar at `1280x720` in headless Chrome.
+  2. Inspecting Stage 2 `FunnelTrapezoidPanel` stage percentages in headless Chrome.
+- **Observed Issues:**
+  1. Unconstrained breadcrumb+subtitle pushed `.topbar-right` onto a second row (`tbHeight: 97px`) at `1280px`.
+  2. `FunnelTrapezoidPanel` read `stage.pct_of_top_of_funnel`, whereas `/api/v1/funnel` returns `stage.pct_of_top`, causing stages to display `N/A` instead of `100%`, `93%`, `79%`, `64%`, `50%`.
+- **Solution Applied:**
+  1. Constrained `.topbar-left` (`flex: 1; min-width: 200px` with ellipsis truncation) and compact topbar pills so `.topbar` fits cleanly in a single `68px` row at `1280px` (`tbBottom: 68, fbTop: 68`).
+  2. Updated `FunnelTrapezoidPanel` to read `stage.pct_of_top` cleanly matching `queries.py` line 943.
+- **Status:** Resolved (re-verified in headless Chrome across dark/light themes and desktop/tablet/mobile breakpoints).

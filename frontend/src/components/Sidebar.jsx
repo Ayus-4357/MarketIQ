@@ -19,23 +19,23 @@ import MarketIQLogo from './MarketIQLogo';
 const NAV_GROUPS = [
   {
     label: 'Executive',
-    items: [{ to: '/', label: 'Overview Dashboard', icon: LayoutDashboard, end: true }],
+    items: [{ to: '/', label: 'Executive View', icon: LayoutDashboard, end: true }],
   },
   {
     label: 'Marketing Analytics',
     items: [
-      { to: '/campaigns', label: 'Campaign Analytics', icon: BarChart3 },
-      { to: '/accounts', label: 'Account Intelligence', icon: Building2 },
-      { to: '/leads', label: 'Lead Analytics', icon: Users },
-      { to: '/channels', label: 'Channel Performance', icon: GitBranch },
-      { to: '/funnel', label: 'Funnel Analysis', icon: Filter },
+      { to: '/campaigns', label: 'Campaigns', icon: BarChart3 },
+      { to: '/leads', label: 'Leads', icon: Users },
+      { to: '/accounts', label: 'Accounts', icon: Building2 },
+      { to: '/channels', label: 'Channels', icon: GitBranch },
+      { to: '/funnel', label: 'Funnel', icon: Filter },
     ],
   },
   {
     label: 'Data Engineering',
     items: [
-      { to: '/pipeline', label: 'Pipeline Monitoring', icon: Database },
-      { to: '/data-quality', label: 'Data Quality Reports', icon: ShieldAlert },
+      { to: '/pipeline', label: 'Pipeline', icon: Database },
+      { to: '/data-quality', label: 'Data Quality', icon: ShieldAlert },
     ],
   },
   {

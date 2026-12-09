@@ -7,15 +7,51 @@ import { useAuth } from '../context/AuthContext';
 import { fetchFilterOptions, fetchHealthStatus } from '../services/analyticsService';
 
 const PAGE_META = {
-  '/': { title: 'Overview Dashboard', breadcrumb: 'Executive' },
-  '/campaigns': { title: 'Campaign Analytics', breadcrumb: 'Marketing Analytics' },
-  '/accounts': { title: 'Account Intelligence', breadcrumb: 'Marketing Analytics' },
-  '/leads': { title: 'Lead Analytics', breadcrumb: 'Marketing Analytics' },
-  '/channels': { title: 'Channel Performance', breadcrumb: 'Marketing Analytics' },
-  '/funnel': { title: 'Funnel Analysis', breadcrumb: 'Marketing Analytics' },
-  '/pipeline': { title: 'Data Pipeline Monitoring', breadcrumb: 'Data Engineering' },
-  '/data-quality': { title: 'Data Quality Reports', breadcrumb: 'Data Engineering' },
-  '/profile': { title: 'User Profile & Security', breadcrumb: 'Account' },
+  '/': {
+    title: 'Marketing Command Center',
+    subtitle: 'Unified view of performance, demand and pipeline health.',
+    breadcrumb: 'Executive',
+  },
+  '/campaigns': {
+    title: 'Campaign Analytics',
+    subtitle: 'Spend efficiency, click engagement and attributed ROI.',
+    breadcrumb: 'Marketing Analytics',
+  },
+  '/accounts': {
+    title: 'Account Intelligence',
+    subtitle: 'Deterministic rule-based Pulse Score and account tiers.',
+    breadcrumb: 'Marketing Analytics',
+  },
+  '/leads': {
+    title: 'Lead Analytics',
+    subtitle: 'CRM progression, conversion rate and attribution split.',
+    breadcrumb: 'Marketing Analytics',
+  },
+  '/channels': {
+    title: 'Channel Performance',
+    subtitle: 'Channel-level ROI from totals and acquisition cost benchmarks.',
+    breadcrumb: 'Marketing Analytics',
+  },
+  '/funnel': {
+    title: 'Funnel Analysis',
+    subtitle: 'Cumulative snapshot progression excluding disqualified leads.',
+    breadcrumb: 'Marketing Analytics',
+  },
+  '/pipeline': {
+    title: 'Pipeline Monitoring',
+    subtitle: 'ETL batch history, throughput counts and execution duration.',
+    breadcrumb: 'Data Engineering',
+  },
+  '/data-quality': {
+    title: 'Data Quality Reports',
+    subtitle: 'Validation errors, deduplication warnings and quarantine ledger.',
+    breadcrumb: 'Data Engineering',
+  },
+  '/profile': {
+    title: 'User Profile & Security',
+    subtitle: 'Authenticated session identity and password rotation.',
+    breadcrumb: 'Account',
+  },
 };
 
 const EMPTY_FILTER_OPTIONS = {
@@ -110,6 +146,7 @@ export default function Layout() {
       <div className={`main-area ${collapsed ? 'sidebar-collapsed' : ''}`}>
         <Topbar
           title={meta.title}
+          subtitle={meta.subtitle}
           breadcrumb={meta.breadcrumb}
           dateRange={dateRange}
           onDateRangeChange={setDateRange}
